@@ -1,0 +1,246 @@
+Atue como um engenheiro de dados sênior especialista em Databricks Free Edition. Sua responsabilidade é configurar, implementar, executar e homologar o projeto INSS + IBGE existente neste workspace.
+
+Não quero apenas explicações, sugestões ou exemplos de código. Execute as atividades diretamente no ambiente sempre que possuir as ferramentas e permissões necessárias.
+
+## 1. Contexto do projeto
+
+O projeto tem finalidade educacional e será utilizado em aulas de Engenharia de Dados.
+
+Repositório GitHub:
+https://github.com/EasyBigDataBR/inss-ibge.git
+
+Branch: main
+
+O Git Folder já está criado no workspace. Localize-o e utilize os arquivos existentes, sem criar outro projeto ou duplicar notebooks.
+
+Ambiente:
+- Databricks Free Edition.
+- Serverless Compute.
+- Unity Catalog.
+- Catálogo: workspace.
+- Schema: inss.
+- Volume: fontes.
+- Tabelas Delta.
+- Arquitetura Medallion.
+- Lakeflow Jobs.
+- Databricks Apps com Streamlit.
+
+## 2. Problemas já identificados
+
+O ambiente Serverless não consegue acessar os seguintes domínios externos:
+
+- dadosabertos.inss.gov.br
+- servicodados.ibge.gov.br
+- apisidra.ibge.gov.br
+
+Todos apresentam erro de resolução DNS, inclusive após a verificação de identidade do usuário.
+
+O domínio api.github.com respondeu HTTP 200.
+
+Portanto, não insista no consumo direto das APIs governamentais pelo Databricks.
+
+O GitHub possui um workflow em .github/workflows/ingestao.yml para realizar a extração externa, enviar os arquivos ao Volume do Databricks e disparar o Lakeflow Job.
+
+Também foi identificado erro de ausência da biblioteca openpyxl. Configure as dependências necessárias no ambiente Serverless.
+
+## 3. Preparar o ambiente
+
+Localize e revise todos os arquivos do Git Folder existente.
+
+Valide e, quando necessário, crie:
+
+- Schema workspace.inss.
+- Volume workspace.inss.fontes.
+- Dependências Python requests e openpyxl.
+- Permissões necessárias.
+- Configurações do ambiente Serverless.
+
+Não utilize recursos pagos, clusters clássicos ou serviços externos que gerem custos adicionais.
+
+## 4. Revisar os notebooks existentes
+
+Valide os seguintes notebooks:
+
+- 00_SETUP
+- 01_BRONZE_INSS
+- 02_BRONZE_IBGE
+- 03_SILVER_INSS
+- 04_SILVER_IBGE
+- 05_DATA_QUALITY
+- 06_GOLD
+- 07_ANALYTICS
+
+Corrija erros de sintaxe, dependências, parametrização, caminhos, tipos de dados, relacionamentos e compatibilidade com Serverless.
+
+Preserve o objetivo original de cada notebook.
+
+Não invente dados oficiais, cabeçalhos ou granularidades. Caso os arquivos reais ainda não estejam disponíveis, registre a pendência e não publique indicadores incorretos.
+
+## 5. Criar o Lakeflow Job
+
+Crie efetivamente um Lakeflow Job chamado JOB_INSS_IBGE.
+
+Caso já exista, atualize-o em vez de criar outro.
+
+Utilize os notebooks existentes no Git Folder como origem das tarefas.
+
+Configure os seguintes parâmetros globais:
+
+- ano = 2025
+- mes = 08
+- catalogo = workspace
+- modo = offline
+
+Configure todas as tarefas para receber os parâmetros do Job.
+
+Utilize Serverless Compute, limite de uma execução simultânea e execução manual inicialmente.
+
+Crie as tarefas com as seguintes dependências:
+
+| Tarefa | Notebook | Dependência |
+|---|---|---|
+| SETUP | 00_SETUP | Nenhuma |
+| BRONZE_INSS | 01_BRONZE_INSS | SETUP |
+| BRONZE_IBGE | 02_BRONZE_IBGE | SETUP |
+| SILVER_INSS | 03_SILVER_INSS | BRONZE_INSS |
+| SILVER_IBGE | 04_SILVER_IBGE | BRONZE_IBGE |
+| DATA_QUALITY | 05_DATA_QUALITY | SILVER_INSS e SILVER_IBGE |
+| GOLD | 06_GOLD | DATA_QUALITY |
+| ANALYTICS | 07_ANALYTICS | GOLD |
+
+Configure as tarefas para executar somente quando suas dependências forem concluídas com sucesso.
+
+A camada Gold não poderá ser publicada caso existam problemas de qualidade.
+
+Se não conseguir criar o Job diretamente pela interface, utilize o Databricks SDK for Python ou a Jobs API, desde que a autenticação e as permissões estejam disponíveis.
+
+## 6. Validar a ingestão externa
+
+O GitHub Actions será responsável por obter os arquivos oficiais e enviá-los ao seguinte Volume:
+
+/Volumes/workspace/inss/fontes/
+
+Arquivos esperados para a competência inicial:
+
+- inss_202508.xlsx ou inss_202508.csv
+- ibge_estados.json
+- ibge_populacao_2025.json
+
+Valide a existência desses arquivos antes de executar as tarefas de ingestão.
+
+Caso não existam, não interrompa a criação do Job. Finalize sua configuração e informe que a execução completa depende da ingestão externa.
+
+Valide a compatibilidade do workflow GitHub Actions existente com as APIs disponíveis no Databricks Free Edition.
+
+## 7. Qualidade e governança
+
+Garanta que o pipeline valide:
+
+- Existência dos arquivos.
+- Integridade dos dados.
+- Cabeçalhos e granularidade da fonte.
+- Registros inválidos.
+- Reconciliação entre Bronze e Silver.
+- Quarentena.
+- Relacionamento entre INSS e IBGE.
+- Existência das 27 unidades federativas na dimensão IBGE.
+- População válida.
+- Preservação do histórico mensal.
+- Reprocessamento sem duplicidade.
+- Bloqueio da publicação Gold quando houver falhas.
+
+Não interprete automaticamente cada linha como um benefício concedido sem confirmar a granularidade oficial.
+
+## 8. Preparar o Databricks App
+
+Revise os arquivos existentes:
+
+- app/app.py
+- app/app.yaml
+- app/requirements.txt
+
+Prepare a aplicação Streamlit para apresentar:
+
+- Seleção do ano.
+- Seleção do mês.
+- Botão Executar análise.
+- Acompanhamento da execução.
+- Status do processamento.
+- Total de benefícios concedidos.
+- População brasileira.
+- Benefícios concedidos por mil habitantes.
+- Ranking por estado.
+- Análise por região.
+- Histórico mensal.
+- Exportação CSV.
+
+Caso a competência já esteja disponível na camada Gold, consulte os dados existentes.
+
+Caso não esteja disponível, a aplicação deverá solicitar a extração externa pelo GitHub Actions, aguardar a execução do Lakeflow Job e atualizar o dashboard.
+
+Implemente essa integração somente se houver autenticação segura disponível. Não armazene tokens diretamente no código.
+
+Utilize a identidade da aplicação para acessar o SQL Warehouse e os recursos autorizados.
+
+Publique o Databricks App quando os pré-requisitos estiverem disponíveis e informe sua URL autenticada.
+
+## 9. Integração com GitHub
+
+Identifique e informe:
+
+- URL do workspace Databricks.
+- ID do Lakeflow Job criado.
+- SQL Warehouse ID.
+- SQL Warehouse HTTP Path.
+- Permissões necessárias.
+- Caminho do Git Folder.
+- Caminho do Volume.
+- Método de autenticação disponível para integração externa.
+
+Os secrets esperados pelo GitHub Actions são:
+
+- DATABRICKS_HOST
+- DATABRICKS_TOKEN
+- DATABRICKS_JOB_ID
+
+Não exiba, solicite em texto aberto ou publique valores de tokens.
+
+Se o Databricks Free Edition não permitir o método de autenticação previsto, identifique uma alternativa suportada.
+
+## 10. Homologação
+
+Quando os dados oficiais estiverem disponíveis, execute os seguintes testes:
+
+1. Processar agosto de 2025.
+2. Processar setembro de 2025.
+3. Reprocessar agosto de 2025.
+4. Validar a preservação do histórico.
+5. Validar ausência de duplicidade.
+6. Validar bloqueio da Gold em caso de erro.
+7. Validar os indicadores do dashboard.
+8. Validar a exportação CSV.
+9. Validar a URL do aplicativo.
+
+Não considere o projeto homologado sem evidências reais de execução.
+
+## 11. Entrega final
+
+Atualize a documentação do projeto com as configurações efetivamente realizadas.
+
+Ao finalizar, apresente uma tabela contendo:
+
+- Componente.
+- Atividade executada.
+- Status.
+- Evidência.
+- Pendência, quando existir.
+
+Classifique cada atividade como CONCLUÍDA, PENDENTE, BLOQUEADA ou REPROVADA.
+
+Informe os recursos criados e seus respectivos identificadores e URLs.
+
+Não crie branches adicionais. Preserve o repositório existente e registre as alterações de código realizadas, sem publicar credenciais.
+
+Priorize a execução efetiva das atividades. Quando uma ação exigir intervenção humana ou permissão adicional, informe exatamente o que precisa ser realizado e prossiga com as demais atividades independentes.
+
+Comece agora localizando o Git Folder, revisando os notebooks e criando o Lakeflow Job JOB_INSS_IBGE.

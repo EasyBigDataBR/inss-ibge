@@ -1,0 +1,59 @@
+name: Extracao INSS IBGE
+on:
+  workflow_dispatch:
+    inputs:
+      competencia:
+        description: Competencia AAAAMM
+        required: true
+        type: string
+        default: '202508'
+      catalogo:
+        description: Catalogo Databricks
+        required: true
+        default: workspace
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: inss-ibge-ingestao
+  cancel-in-progress: false
+jobs:
+  extrair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+      JOB_ID: ${{ secrets.DATABRICKS_JOB_ID }}
+      COMPETENCIA: ${{ inputs.competencia }}
+      CATALOGO: ${{ inputs.catalogo }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests databricks-sdk
+      - name: Validar parametros
+        run: |
+          python -c "import os,re,datetime; c=os.environ['COMPETENCIA']; assert re.fullmatch(r'20[0-9]{2}(0[1-9]|1[0-2])',c); assert datetime.date(int(c[:4]),int(c[4:]),1)<=datetime.date.today(); assert re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*',os.environ['CATALOGO'])"
+      - name: Extrair fontes
+        run: python scripts/baixar_fontes.py "$COMPETENCIA"
+      - name: Enviar ao Volume e executar Job
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from databricks.sdk import WorkspaceClient
+          w=WorkspaceClient()
+          c=os.environ['COMPETENCIA']
+          cat=os.environ['CATALOGO']
+          root=f'/Volumes/{cat}/inss/fontes'
+          files=list(Path('data/raw').iterdir())
+          assert len(files)==3
+          for p in files:
+              with p.open('rb') as f:
+                  w.files.upload(f'{root}/{p.name}',f,overwrite=True)
+          run=w.jobs.run_now(job_id=int(os.environ['JOB_ID']),job_parameters={'ano':c[:4],'mes':c[4:],'catalogo':cat,'modo':'offline'})
+          print('Job solicitado:',run.run_id)
+          run.result()
+          PY

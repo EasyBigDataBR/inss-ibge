@@ -1,0 +1,2 @@
+# Validação
+Homologação funcional pendente: arquivos reais, cabeçalhos, granularidade, Spark/Delta, Job e App. Testar duas competências consecutivas, reprocessamento e falha de qualidade. Confirmar 27 UFs por competência. O leitor pressupõe uma linha por concessão e coluna UF; confirmar no glossário antes de publicar. Não publicar microdados. Acesso externo no Free é restrito; App nativo exige login.

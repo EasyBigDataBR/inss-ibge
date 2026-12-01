@@ -1,0 +1,10 @@
+command: ['streamlit','run','app.py']
+env:
+  - name: JOB_ID
+    value: 'SUBSTITUIR'
+  - name: SQL_HTTP_PATH
+    value: 'SUBSTITUIR'
+  - name: CATALOGO
+    value: 'workspace'
+  - name: MODO
+    value: online

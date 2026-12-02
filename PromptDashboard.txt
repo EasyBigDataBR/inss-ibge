@@ -1,0 +1,109 @@
+# Construção do AI/BI Dashboard — Observatório Previdenciário INSS + IBGE
+
+Atue como especialista em Engenharia de Dados, Business Intelligence e Databricks.
+
+Utilize o projeto existente INSS + IBGE, implementado no catálogo `workspace`, schema `inss`.
+
+O pipeline já possui as camadas Bronze, Silver e Gold, regras de qualidade e um Lakeflow Job denominado `JOB_INSS_IBGE`, ID `802333426429255`.
+
+## Objetivo
+
+Construir e publicar um AI/BI Dashboard chamado **Observatório Previdenciário — INSS + IBGE**, com duas páginas de análise.
+
+Antes de construir o dashboard, inspecione as tabelas existentes, seus schemas, colunas, tipos de dados e granularidade.
+
+Não invente dados, tabelas, colunas ou indicadores.
+
+## Página 1 — Indicadores INSS + IBGE
+
+Utilize principalmente a tabela `workspace.inss.gold_inss_ibge`.
+
+Crie filtros por ano, competência, região e unidade federativa.
+
+Apresente os seguintes indicadores:
+
+- Total de benefícios concedidos.
+- População da região selecionada.
+- Benefícios concedidos por mil habitantes.
+- Quantidade de unidades federativas analisadas.
+- Variação percentual em relação ao mês anterior.
+- Média mensal de benefícios concedidos.
+
+Construa as seguintes visualizações:
+
+- Evolução mensal dos benefícios concedidos.
+- Ranking de concessões por UF.
+- Ranking de concessões por mil habitantes.
+- Distribuição de concessões por região.
+- Mapa geográfico do Brasil por UF, caso suportado.
+- Comparação entre população e benefícios concedidos.
+- Tabela analítica detalhada por competência e UF.
+
+Não some a população de uma mesma UF repetidamente entre competências. Utilize a população correspondente ao período analisado.
+
+Não interprete benefícios concedidos como quantidade de beneficiários únicos.
+
+Valide o significado geográfico da UF antes de apresentar indicadores como estado de residência.
+
+## Página 2 — Ingestão e Data Quality
+
+Utilize as tabelas existentes nas camadas Bronze, Silver, Gold, quarentena e auditoria de qualidade.
+
+Inspecione especialmente:
+
+- `workspace.inss.bronze_inss_beneficios`
+- `workspace.inss.silver_inss_beneficios`
+- `workspace.inss.quarentena_inss`
+- `workspace.inss.auditoria_qualidade`
+- `workspace.inss.gold_inss_ibge`
+
+Apresente os seguintes indicadores:
+
+- Competências processadas.
+- Registros recebidos na Bronze.
+- Registros válidos na Silver.
+- Registros enviados para quarentena.
+- Percentual de registros válidos.
+- Regras de qualidade aprovadas.
+- Regras de qualidade reprovadas.
+- Última atualização dos dados.
+
+Construa as seguintes visualizações:
+
+- Evolução mensal do volume de ingestão.
+- Comparação entre Bronze, Silver e quarentena.
+- Percentual de qualidade por competência.
+- Histórico de regras aprovadas e reprovadas.
+- Matriz de cobertura das competências e UFs.
+- Histórico de processamento e duração das execuções, caso os metadados do Lakeflow Job estejam disponíveis.
+- Tabela detalhada das inconsistências identificadas.
+
+Diferencie reprocessamentos de novas cargas. Não contabilize auditorias repetidas como novas competências.
+
+## Requisitos técnicos
+
+1. Utilize SQL para construir os datasets analíticos.
+2. Crie views auxiliares quando necessário.
+3. Preserve as tabelas originais e os dados existentes.
+4. Utilize os recursos disponíveis no Databricks Free Edition.
+5. Configure filtros interativos nas duas páginas.
+6. Utilize indicadores visuais verdes para sucesso, amarelos para atenção e vermelhos para falhas.
+7. Configure um Genie Space associado aos dados, caso disponível, para permitir perguntas em linguagem natural.
+8. Publique o dashboard e disponibilize sua URL para usuários autorizados.
+9. Não exponha credenciais ou tokens de acesso.
+
+Caso não consiga criar o dashboard diretamente, forneça as consultas SQL, os datasets e as instruções necessárias para construí-lo manualmente.
+
+## Validação final
+
+Confirme:
+
+- Quantidade de competências disponíveis.
+- Existência de 27 UFs por competência publicada.
+- Reconciliação entre Bronze, Silver e quarentena.
+- Reconciliação entre Silver e Gold.
+- Ausência de duplicidade na Gold.
+- Funcionamento dos filtros.
+- Consistência dos indicadores apresentados.
+
+Ao finalizar, informe os objetos criados, as consultas utilizadas, a URL do dashboard, as limitações encontradas e o resultado das validações.
